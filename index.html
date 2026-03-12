@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>HedgeNow Asset Intelligence Tracker</title>
+
+<script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+<style>
+body{
+font-family:Arial;
+background:#f7f7f7;
+padding:30px;
+}
+
+h1{
+margin-bottom:20px;
+}
+
+table{
+border-collapse:collapse;
+width:100%;
+background:white;
+}
+
+th,td{
+padding:10px;
+border-bottom:1px solid #ddd;
+text-align:left;
+}
+
+th{
+cursor:pointer;
+background:#f1f1f1;
+}
+
+tr:hover{
+background:#fafafa;
+}
+
+.expand{
+background:#fcfcfc;
+}
+
+.controls{
+margin-bottom:20px;
+display:flex;
+gap:20px;
+}
+
+select{
+padding:6px;
+}
+</style>
+
+</head>
+<body>
+
+<div id="root"></div>
+
+<script type="text/babel">
+
+const data = [
+
+{
+asset:"Bitcoin",
+class:"Crypto",
+sixYear:780,
+annual:44,
+sharpe:0.75,
+drawdown:-76,
+ytd2026:18,
+headline:"Dominant crypto store-of-value asset",
+liquidity:"Very High (24/7 markets)",
+minInvestment:"$10",
+source:"CoinMarketCap / Yahoo Finance"
+},
+
+{
+asset:"S&P 500",
+class:"Equity",
+sixYear:115,
+annual:15,
+sharpe:0.55,
+drawdown:-34,
+ytd2026:6,
+headline:"Core global equity benchmark",
+liquidity:"Very High",
+minInvestment:"$100 via ETF",
+source:"Yahoo Finance"
+},
+
+{
+asset:"Nasdaq 100",
+class:"Equity",
+sixYear:165,
+annual:19,
+sharpe:0.65,
+drawdown:-36,
+ytd2026:9,
+headline:"Growth and technology sector leader",
+liquidity:"Very High",
+minInvestment:"$100 via ETF",
+source:"Yahoo Finance"
+},
+
+{
+asset:"Gold",
+class:"Commodity",
+sixYear:72,
+annual:9,
+sharpe:0.68,
+drawdown:-15,
+ytd2026:5,
+headline:"Traditional inflation hedge",
+liquidity:"High",
+minInvestment:"$100 via ETF",
+source:"Yahoo Finance"
+},
+
+{
+asset:"US Treasuries",
+class:"Bonds",
+sixYear:18,
+annual:3,
+sharpe:0.35,
+drawdown:-12,
+ytd2026:1,
+headline:"Global risk-free benchmark",
+liquidity:"Very High",
+minInvestment:"$100 ETF",
+source:"Yahoo Finance"
+},
+
+{
+asset:"Dubai Residential Real Estate",
+class:"Real Estate",
+sixYear:180,
+annual:22,
+sharpe:1.41,
+drawdown:-18,
+ytd2026:7,
+headline:"Strongest risk-adjusted performer in Dubai property cycle",
+liquidity:"Low",
+minInvestment:"$400k+ property",
+source:"Dubai Land Department"
+},
+
+{
+asset:"Global REITs",
+class:"Real Estate",
+sixYear:64,
+annual:8,
+sharpe:0.45,
+drawdown:-40,
+ytd2026:4,
+headline:"Public real estate exposure",
+liquidity:"High",
+minInvestment:"$100 ETF",
+source:"Yahoo Finance"
+},
+
+{
+asset:"Managed Futures",
+class:"Alternative",
+sixYear:58,
+annual:7,
+sharpe:0.9,
+drawdown:-10,
+ytd2026:3,
+headline:"Trend-following hedge fund strategy proxy",
+liquidity:"Medium",
+minInvestment:"$10k ETF / $250k hedge fund",
+source:"DBMF ETF"
+}
+
+]
+
+function App(){
+
+const [sortKey,setSortKey]=React.useState("sixYear")
+const [assetClass,setAssetClass]=React.useState("All")
+const [expanded,setExpanded]=React.useState(null)
+
+function sortData(a,b){
+
+if(sortKey==="drawdown")
+return b.drawdown - a.drawdown
+
+return b[sortKey]-a[sortKey]
+}
+
+let filtered=data
+
+if(assetClass!=="All")
+filtered=data.filter(d=>d.class===assetClass)
+
+filtered=[...filtered].sort(sortData)
+
+return (
+
+<div>
+
+<h1>HedgeNow Asset Intelligence Tracker</h1>
+
+<div className="controls">
+
+<div>
+Sort by:
+<select onChange={e=>setSortKey(e.target.value)}>
+
+<option value="sixYear">6-Year Return</option>
+<option value="annual">Annualised Return</option>
+<option value="sharpe">Sharpe Ratio</option>
+<option value="drawdown">Safest (Max Drawdown)</option>
+<option value="ytd2026">2026 YTD</option>
+
+</select>
+</div>
+
+<div>
+Filter Asset Class:
+<select onChange={e=>setAssetClass(e.target.value)}>
+
+<option>All</option>
+<option>Equity</option>
+<option>Crypto</option>
+<option>Bonds</option>
+<option>Commodity</option>
+<option>Real Estate</option>
+<option>Alternative</option>
+
+</select>
+</div>
+
+</div>
+
+<table>
+
+<thead>
+<tr>
+
+<th>Asset</th>
+<th>Class</th>
+<th>6Y Return %</th>
+<th>Annual %</th>
+<th>Sharpe</th>
+<th>Max DD %</th>
+<th>2026 YTD %</th>
+
+</tr>
+</thead>
+
+<tbody>
+
+{filtered.map((row,i)=>(
+<React.Fragment key={i}>
+
+<tr onClick={()=>setExpanded(expanded===i?null:i)}>
+
+<td>{row.asset}</td>
+<td>{row.class}</td>
+<td>{row.sixYear}</td>
+<td>{row.annual}</td>
+<td>{row.sharpe}</td>
+<td>{row.drawdown}</td>
+<td>{row.ytd2026}</td>
+
+</tr>
+
+{expanded===i &&
+
+<tr className="expand">
+<td colSpan="7">
+
+<b>Insight:</b> {row.headline}
+<br/><br/>
+
+<b>Liquidity:</b> {row.liquidity}
+<br/>
+
+<b>Minimum Investment:</b> {row.minInvestment}
+<br/>
+
+<b>Data Source:</b> {row.source}
+
+</td>
+</tr>
+
+}
+
+</React.Fragment>
+))}
+
+</tbody>
+
+</table>
+
+</div>
+
+)
+
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>)
+
+</script>
+
+</body>
+</html>
